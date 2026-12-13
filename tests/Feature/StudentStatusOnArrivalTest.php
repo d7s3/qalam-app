@@ -79,6 +79,7 @@ it('starts a student made from a form response with his history', function () {
 
     Livewire::test(FormResponses::class, ['formId' => $form->id])
         ->call('openCreateModal', $response->id)
+        ->set('newStudentNationalId', '1000000011')
         ->set('newStudentRandomEmail', true)
         ->set('newStudentPassword', 'password123')
         ->set('targetCircleId', $this->cohort->id)
@@ -101,6 +102,7 @@ it('writes the walk-in a teacher adds through the same door, dated by the day an
     Livewire::actingAs($teacher, 'teacher')
         ->test('teacher.student-manager')
         ->set('name', 'طالب حضر بنفسه')
+        ->set('national_id', '1000000012')
         ->set('phone', '0500000000')
         ->call('createStudent');
 

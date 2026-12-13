@@ -222,6 +222,7 @@
                     <form wire:submit="save" class="space-y-4">
                         <flux:input wire:model="name" label="{{ __('الاسم الكامل') }}" required />
                         <flux:input wire:model="email" label="{{ __('البريد الإلكتروني') }}" type="email" required />
+                        <flux:input wire:model="national_id" label="{{ __('رقم الهوية') }}" inputmode="numeric" maxlength="10" dir="ltr" placeholder="{{ __('عشرة أرقام، ولا يُوافق على الطالب بدونه') }}" />
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <flux:select label="الدفعة الدراسية" wire:model="circle_id" placeholder="اختر الدفعة...">

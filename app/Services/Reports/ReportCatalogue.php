@@ -35,6 +35,9 @@ class ReportCatalogue
             app(SupervisionReport::class),
             app(FormsReport::class),
             app(TasksReport::class),
+
+            // A file for another system, not a table to read.
+            app(MirsadSummaryReport::class),
         ];
     }
 

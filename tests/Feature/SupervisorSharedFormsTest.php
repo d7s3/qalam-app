@@ -70,6 +70,7 @@ it('lets another supervisor create accounts from a shared form into their own ci
 
     Livewire::test(FormResponses::class, ['formId' => $this->sharedForm->id])
         ->call('openCreateModal', $response->id)
+        ->set('newStudentNationalId', '1000000016')
         ->set('targetCircleId', $this->circleB->id)
         ->call('createStudentAccount')
         ->assertHasNoErrors();

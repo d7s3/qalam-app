@@ -19,6 +19,7 @@ new class extends Component {
 
     public $name = '';
     public $phone = '';
+    public $national_id = '';
     public $search = '';
 
     // Modal state
@@ -152,6 +153,7 @@ new class extends Component {
         $this->validate([
             'name' => 'required|string|min:2|max:255',
             'phone' => 'nullable|string|max:20',
+            'national_id' => Student::NATIONAL_ID_RULE,
         ]);
 
         $circle = $this->targetCircle();
@@ -172,6 +174,7 @@ new class extends Component {
         $student = Student::create([
             'name' => $this->name,
             'phone' => $this->phone,
+            'national_id' => $this->national_id,
             'email' => 'student_' . Str::random(10) . '@unregistered.invalid',
             'password' => Hash::make(Str::random(10)),
             'is_approved' => false,
@@ -185,7 +188,7 @@ new class extends Component {
         StudentPlacementService::request($student, $circle, $teacher);
 
         $this->dispatch('student-list-updated');
-        $this->reset(['name', 'phone']);
+        $this->reset(['name', 'phone', 'national_id']);
         $this->resetPage();
 
         Flux::toast('أُنشئ الطالب وأُرسل طلب تسكينه إلى المشرف', variant: 'success');
@@ -302,11 +305,14 @@ new class extends Component {
     @if(Auth::guard('teacher')->user()?->effectivePermissions()['can_create_students'] ?? true)
     <flux:card>
         <form wire:submit="createStudent" class="flex flex-col md:flex-row items-end gap-4">
-            <div class="w-full md:w-2/5">
+            <div class="w-full md:w-1/3">
                 <flux:input wire:model="name" label="{{ __('اسم الطالب رباعي') }}"
                     placeholder="{{ __('مثال: محمد أحمد') }}" required />
             </div>
-            <div class="w-full md:w-2/5">
+            <div class="w-full md:w-1/3">
+                <flux:input wire:model="national_id" inputmode="numeric" maxlength="10" dir="ltr" label="{{ __('رقم الهوية') }}" placeholder="{{ __('عشرة أرقام') }}" required />
+            </div>
+            <div class="w-full md:w-1/3">
                 <flux:input wire:model="phone" type="tel" inputmode="tel" dir="ltr" label="{{ __('رقم هاتف الطالب') }}" placeholder="{{ __('اختياري') }}" />
             </div>
             <flux:button type="submit" variant="primary" icon="user-plus" class="min-w-fit">{{ __('إنشاء طالب') }}

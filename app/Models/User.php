@@ -119,6 +119,12 @@ class User extends Authenticatable
         return $this->roles->firstWhere('role', $role);
     }
 
+    /** A national id as Mirsad matches it: ten digits, nothing else. */
+    public function hasNationalId(): bool
+    {
+        return (bool) preg_match('/^\d{10}$/', (string) $this->national_id);
+    }
+
     /** @return BelongsToMany<Circle, $this> */
     public function circles(): BelongsToMany
     {

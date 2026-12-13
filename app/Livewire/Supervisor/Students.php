@@ -33,6 +33,8 @@ class Students extends Component
 
     public string $email = '';
 
+    public string $national_id = '';
+
     public $circle_id = null;
 
     #[Locked]
@@ -285,6 +287,12 @@ class Students extends Component
             return;
         }
 
+        if (! $student->hasNationalId()) {
+            Flux::toast(__(Student::NATIONAL_ID_MISSING), variant: 'danger');
+
+            return;
+        }
+
         $student->update([
             'is_approved' => 1,
             'approved_by' => auth('manager')->id(),
@@ -315,6 +323,7 @@ class Students extends Component
         $this->editingStudentId = $this->viewingStudent->id;
         $this->name = $this->viewingStudent->name;
         $this->email = $this->viewingStudent->email;
+        $this->national_id = (string) $this->viewingStudent->national_id;
         $this->circle_id = $this->viewingStudent->circle_id;
         $this->guardian_id = $this->viewingStudent->guardian_id;
         $this->editJoinedAt = $this->viewingStudent->joined_at ? $this->viewingStudent->joined_at->format('Y-m-d') : '';
@@ -343,6 +352,7 @@ class Students extends Component
         $this->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email,'.$student->id,
+            'national_id' => 'nullable|digits:10',
             'circle_id' => 'nullable|exists:circles,id',
             'guardian_id' => ['nullable', Rule::exists('user_roles', 'user_id')->where('role', 'guardian')],
             'editJoinedAt' => 'nullable|date',
@@ -362,13 +372,14 @@ class Students extends Component
         $student->update([
             'name' => $this->name,
             'email' => $this->email,
+            'national_id' => $this->national_id ?: null,
             'circle_id' => $this->circle_id,
             'guardian_id' => $this->guardian_id,
             'joined_at' => $this->editJoinedAt ?: null,
         ]);
 
         Flux::toast(__('تم تحديث بيانات الطالب بنجاح'), variant: 'success');
-        $this->reset(['name', 'email', 'circle_id', 'guardian_id', 'editJoinedAt', 'editingStudentId']);
+        $this->reset(['name', 'email', 'national_id', 'circle_id', 'guardian_id', 'editJoinedAt', 'editingStudentId']);
         Flux::modal('student-modal')->close();
     }
 

@@ -157,6 +157,12 @@ class PendingApprovals extends Component
         $sourceModel = self::MODELS[$type];
         $record = $sourceModel::findOrFail($id);
 
+        if ($newType === 'student' && ! $record->hasNationalId()) {
+            Flux::toast(__(Student::NATIONAL_ID_MISSING), variant: 'danger');
+
+            return;
+        }
+
         if ($newType === $type) {
             $record->update([
                 'is_approved' => true,

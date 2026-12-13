@@ -92,9 +92,11 @@ function pagesOf(string $role): array
  */
 const REFUSED_ON_PURPOSE = [
     'teacher.reports.forms',
+    'teacher.reports.mirsad-summary',
     'teacher.reports.supervision',
     'teacher.reports.teacher-performance',
     'guardian.reports.forms',
+    'guardian.reports.mirsad-summary',
     'guardian.reports.retention',
     'guardian.reports.supervision',
     'guardian.reports.tasks',

@@ -79,7 +79,7 @@ it('maps all guessed fields from a response into the new student account', funct
 it('generates a random email when the random toggle is on', function () {
     $response = FormResponse::create([
         'form_id' => $this->form->id,
-        'answers' => ['f_name' => 'طالب بلا بريد'],
+        'answers' => ['f_name' => 'طالب بلا بريد', 'f_id' => '1000000001'],
     ]);
 
     Livewire::test(FormResponses::class, ['formId' => $this->form->id])
@@ -96,7 +96,7 @@ it('generates a random email when the random toggle is on', function () {
 it('creates a student in a stage without a circle and resolves the effective stage', function () {
     $response = FormResponse::create([
         'form_id' => $this->form->id,
-        'answers' => ['f_name' => 'طالب بلا دفعة', 'f_email' => 'noc'],
+        'answers' => ['f_name' => 'طالب بلا دفعة', 'f_email' => 'noc', 'f_id' => '1000000002'],
     ]);
 
     Livewire::test(FormResponses::class, ['formId' => $this->form->id])
@@ -114,7 +114,7 @@ it('creates a student in a stage without a circle and resolves the effective sta
 it('lets the circle win over a directly chosen stage (no divergence)', function () {
     $response = FormResponse::create([
         'form_id' => $this->form->id,
-        'answers' => ['f_name' => 'طالب بدفعة', 'f_email' => 'wc'],
+        'answers' => ['f_name' => 'طالب بدفعة', 'f_email' => 'wc', 'f_id' => '1000000003'],
     ]);
 
     Livewire::test(FormResponses::class, ['formId' => $this->form->id])
@@ -131,8 +131,8 @@ it('lets the circle win over a directly chosen stage (no divergence)', function 
 });
 
 it('applies one shared password to all bulk-created accounts', function () {
-    FormResponse::create(['form_id' => $this->form->id, 'answers' => ['f_name' => 'أحمد', 'f_email' => 'ahmad']]);
-    FormResponse::create(['form_id' => $this->form->id, 'answers' => ['f_name' => 'سالم', 'f_email' => 'salim']]);
+    FormResponse::create(['form_id' => $this->form->id, 'answers' => ['f_name' => 'أحمد', 'f_email' => 'ahmad', 'f_id' => '1000000004']]);
+    FormResponse::create(['form_id' => $this->form->id, 'answers' => ['f_name' => 'سالم', 'f_email' => 'salim', 'f_id' => '1000000005']]);
 
     Livewire::test(FormResponses::class, ['formId' => $this->form->id])
         ->call('openBulkModal')
@@ -148,8 +148,8 @@ it('applies one shared password to all bulk-created accounts', function () {
 });
 
 it('sorts bulk responses into ready and needs-review, and creates after manual review', function () {
-    $valid = FormResponse::create(['form_id' => $this->form->id, 'answers' => ['f_name' => 'صالح', 'f_email' => 'saleh']]);
-    $noName = FormResponse::create(['form_id' => $this->form->id, 'answers' => ['f_email' => 'noname']]);
+    $valid = FormResponse::create(['form_id' => $this->form->id, 'answers' => ['f_name' => 'صالح', 'f_email' => 'saleh', 'f_id' => '1000000006']]);
+    $noName = FormResponse::create(['form_id' => $this->form->id, 'answers' => ['f_email' => 'noname', 'f_id' => '1000000007']]);
     $badDate = FormResponse::create(['form_id' => $this->form->id, 'answers' => ['f_name' => 'تاريخ خاطئ', 'f_birth' => 'ليس تاريخًا']]);
 
     $component = Livewire::test(FormResponses::class, ['formId' => $this->form->id])
@@ -318,8 +318,8 @@ it('can filter responses by custom form fields', function () {
 });
 
 it('creates accounts only for the selected responses', function () {
-    $pick1 = FormResponse::create(['form_id' => $this->form->id, 'answers' => ['f_name' => 'محدد أول', 'f_email' => 'pick1']]);
-    $pick2 = FormResponse::create(['form_id' => $this->form->id, 'answers' => ['f_name' => 'محدد ثاني', 'f_email' => 'pick2']]);
+    $pick1 = FormResponse::create(['form_id' => $this->form->id, 'answers' => ['f_name' => 'محدد أول', 'f_email' => 'pick1', 'f_id' => '1000000008']]);
+    $pick2 = FormResponse::create(['form_id' => $this->form->id, 'answers' => ['f_name' => 'محدد ثاني', 'f_email' => 'pick2', 'f_id' => '1000000009']]);
     $skip = FormResponse::create(['form_id' => $this->form->id, 'answers' => ['f_name' => 'غير محدد', 'f_email' => 'skip']]);
 
     Livewire::test(FormResponses::class, ['formId' => $this->form->id])
@@ -389,7 +389,7 @@ it('bulk deletes circle-less stage-assigned students', function () {
 it('releases a linked form response back to the pool when its student is deleted', function () {
     $response = FormResponse::create([
         'form_id' => $this->form->id,
-        'answers' => ['f_name' => 'طالب مرتبط', 'f_email' => 'linked'],
+        'answers' => ['f_name' => 'طالب مرتبط', 'f_email' => 'linked', 'f_id' => '1000000010'],
     ]);
 
     Livewire::test(FormResponses::class, ['formId' => $this->form->id])

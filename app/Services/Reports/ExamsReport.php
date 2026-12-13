@@ -81,10 +81,12 @@ class ExamsReport implements Report
     }
 
     /**
+     * Each student's sat examinations, passes and summed scores, by student id.
+     *
      * @param  Collection<int, Student>  $students
      * @return array<int, array<string, float|int>>
      */
-    private function measureAll($students, ReportQuery $query): array
+    public function measureAll($students, ReportQuery $query): array
     {
         $ids = $students->pluck('id');
 

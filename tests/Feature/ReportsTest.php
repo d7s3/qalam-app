@@ -77,6 +77,7 @@ it('offers the whole catalogue', function () {
         'attendance', 'memorization', 'self-program', 'mutun', 'exams',
         'gamification', 'retention', 'family-contact',
         'teacher-performance', 'supervision', 'forms', 'tasks',
+        'mirsad-summary',
     ]);
 });
 

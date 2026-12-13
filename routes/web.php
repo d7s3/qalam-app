@@ -159,7 +159,7 @@ Route::middleware(['auth:manager', 'approved', 'password.changed', 'page.enabled
     foreach ([
         'attendance', 'memorization', 'self-program', 'mutun', 'exams',
         'gamification', 'retention', 'family-contact', 'teacher-performance',
-        'forms', 'tasks', 'supervision',
+        'forms', 'tasks', 'supervision', 'mirsad-summary',
     ] as $report) {
         Route::get('/reports/'.$report, fn () => view('manager.reports', ['report' => $report]))
             ->name('reports.'.$report);
@@ -230,7 +230,7 @@ Route::middleware(['auth:supervisor', 'approved', 'password.changed', 'page.enab
     foreach ([
         'attendance', 'memorization', 'self-program', 'mutun', 'exams',
         'gamification', 'retention', 'family-contact', 'teacher-performance',
-        'forms', 'tasks', 'supervision',
+        'forms', 'tasks', 'supervision', 'mirsad-summary',
     ] as $report) {
         Route::get('/reports/'.$report, fn () => view('supervisor.reports', ['report' => $report]))
             ->name('reports.'.$report);
@@ -289,7 +289,7 @@ Route::middleware(['auth:teacher', 'approved', 'password.changed', 'page.enabled
     foreach ([
         'attendance', 'memorization', 'self-program', 'mutun', 'exams',
         'gamification', 'retention', 'family-contact', 'teacher-performance',
-        'forms', 'tasks', 'supervision',
+        'forms', 'tasks', 'supervision', 'mirsad-summary',
     ] as $report) {
         Route::get('/reports/'.$report, fn () => view('teacher.reports', ['report' => $report]))
             ->name('reports.'.$report);
@@ -422,7 +422,7 @@ Route::middleware(['auth:guardian', 'approved', 'password.changed', 'page.enable
     foreach ([
         'attendance', 'memorization', 'self-program', 'mutun', 'exams',
         'gamification', 'retention', 'family-contact', 'teacher-performance',
-        'forms', 'tasks', 'supervision',
+        'forms', 'tasks', 'supervision', 'mirsad-summary',
     ] as $report) {
         Route::get('/reports/'.$report, fn () => view('guardian.reports', ['report' => $report]))
             ->name('reports.'.$report);

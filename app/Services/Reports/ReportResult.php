@@ -23,6 +23,8 @@ class ReportResult
         public readonly array $rows,
         public readonly array $totals = [],
         public readonly ?string $subtitle = null,
+        /** Read by another system rather than a person: its file starts at the headings. */
+        public readonly bool $forImport = false,
     ) {}
 
     public function isEmpty(): bool

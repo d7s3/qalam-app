@@ -39,6 +39,10 @@ class ReportQuery
         /** Narrow to one student, cohort or programme within the reach. */
         public readonly ?string $subjectType = null,
         public readonly ?int $subjectId = null,
+        /** The period Mirsad files the summary under, as the reader wrote it. */
+        public readonly ?string $period = null,
+        /** The programme name Mirsad knows, in place of the cohort's own. */
+        public readonly ?string $programme = null,
     ) {}
 
     /** @return array<string, string> */
@@ -104,6 +108,6 @@ class ReportQuery
 
     public function withGrouping(string $groupBy): self
     {
-        return new self($this->scope, $this->from, $this->to, $groupBy, $this->subjectType, $this->subjectId);
+        return new self($this->scope, $this->from, $this->to, $groupBy, $this->subjectType, $this->subjectId, $this->period, $this->programme);
     }
 }
