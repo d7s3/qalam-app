@@ -252,6 +252,7 @@ it('allows supervisor to create a new student account from response with registe
         ->call('openCreateModal', $response->id)
         ->assertSet('newStudentName', 'خالد عبد الله')
         ->assertSet('newStudentEmail', 'khaled99')
+        ->set('newStudentNationalId', '1000000013')
         ->set('targetCircleId', $this->circle->id)
         ->call('createStudentAccount')
         ->assertHasNoErrors();
@@ -288,17 +289,18 @@ it('allows supervisor to bulk create students from all unlinked responses', func
                 'label' => 'اسم المستخدم',
                 'is_student_username' => true,
             ],
+            ['id' => 'f_id', 'type' => 'text', 'label' => 'رقم الهوية'],
         ],
     ]);
 
     $response1 = FormResponse::create([
         'form_id' => $form->id,
-        'answers' => ['f_name' => 'ياسر محمد', 'f_user' => 'yasser1'],
+        'answers' => ['f_name' => 'ياسر محمد', 'f_user' => 'yasser1', 'f_id' => '1000000014'],
     ]);
 
     $response2 = FormResponse::create([
         'form_id' => $form->id,
-        'answers' => ['f_name' => 'سعد خالد', 'f_user' => 'saad2'],
+        'answers' => ['f_name' => 'سعد خالد', 'f_user' => 'saad2', 'f_id' => '1000000015'],
     ]);
 
     $this->actingAs($this->supervisor, 'supervisor');

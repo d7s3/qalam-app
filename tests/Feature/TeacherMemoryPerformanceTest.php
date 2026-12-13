@@ -203,6 +203,7 @@ test('teacher student-manager dispatches student-list-updated event on student c
 
     Livewire::test('teacher.⚡student-manager')
         ->set('name', 'New Student')
+        ->set('national_id', '1000000018')
         ->set('phone', '0500000000')
         ->call('createStudent')
         ->assertDispatched('student-list-updated');

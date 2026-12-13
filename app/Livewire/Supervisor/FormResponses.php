@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\FormResponsesExporter;
 use App\Services\FormScoringService;
 use App\Services\StudentStatusService;
+use App\Support\HijriDate;
 use App\Support\NabighExam;
 use App\Support\Scope;
 use App\Support\StudentStatus;
@@ -426,7 +427,7 @@ class FormResponses extends Component
         $this->newStudentPhone = (string) $this->normalizePhone($this->extractAnswer($response, $map['phone']));
         $this->newStudentBirthDate = (string) $this->parseBirthDate($this->extractAnswer($response, $map['birth_date']));
         $this->newStudentNationality = trim((string) $this->extractAnswer($response, $map['nationality']));
-        $this->newStudentNationalId = trim((string) $this->extractAnswer($response, $map['national_id']));
+        $this->newStudentNationalId = HijriDate::digits((string) $this->extractAnswer($response, $map['national_id']));
         $this->newStudentPassword = 'password';
         $this->targetCircleId = null;
         $this->targetStageId = null;
@@ -441,14 +442,14 @@ class FormResponses extends Component
             'newStudentPhone' => 'nullable|string|max:50',
             'newStudentBirthDate' => 'nullable|date',
             'newStudentNationality' => 'nullable|string|max:255',
-            'newStudentNationalId' => 'nullable|string|max:255',
+            'newStudentNationalId' => Student::NATIONAL_ID_RULE,
             'newStudentPassword' => 'required|string|min:6',
             'targetCircleId' => ['nullable', Rule::in($this->supervisorCircleIds())],
             'targetStageId' => ['nullable', Rule::in($this->supervisorStageIds())],
         ], [
             'targetCircleId.in' => 'الدفعة المختارة خارج نطاق صلاحياتك.',
             'targetStageId.in' => 'البرنامج المختار خارج نطاق صلاحياتك.',
-        ]);
+        ], ['newStudentNationalId' => __('رقم الهوية')]);
 
         $response = $this->ownResponses()->findOrFail($this->selectedResponseId);
 
@@ -458,7 +459,7 @@ class FormResponses extends Component
             'phone' => $this->normalizePhone($this->newStudentPhone),
             'birth_date' => $this->newStudentBirthDate ?: null,
             'nationality' => $this->newStudentNationality ?: null,
-            'national_id' => $this->newStudentNationalId ?: null,
+            'national_id' => $this->newStudentNationalId,
             'password' => $this->newStudentPassword,
             'circle_id' => $this->targetCircleId,
             'stage_id' => $this->targetStageId,
@@ -573,6 +574,7 @@ class FormResponses extends Component
             $name = trim((string) $this->extractAnswer($response, $this->bulkMap['name'] ?? null));
             $birthRaw = $this->extractAnswer($response, $this->bulkMap['birth_date'] ?? null);
             $parsedBirth = $this->parseBirthDate($birthRaw);
+            $nationalId = $this->bulkNationalId($response);
 
             $reasons = [];
             if ($name === '') {
@@ -580,6 +582,9 @@ class FormResponses extends Component
             }
             if (! empty($birthRaw) && $parsedBirth === null) {
                 $reasons[] = 'تاريخ الميلاد غير صالح';
+            }
+            if (! preg_match('/^\d{10}$/', $nationalId)) {
+                $reasons[] = 'رقم الهوية ناقص أو ليس عشرة أرقام';
             }
 
             if ($reasons) {
@@ -592,6 +597,7 @@ class FormResponses extends Component
                 $this->reviewEdits[$response->id] = [
                     'name' => $name,
                     'birth_date' => $parsedBirth ?? '',
+                    'national_id' => $nationalId,
                 ];
             } else {
                 $this->bulkReady[] = [
@@ -604,7 +610,13 @@ class FormResponses extends Component
         $this->bulkAnalyzed = true;
     }
 
-    private function bulkAttrs(FormResponse $response, ?string $nameOverride = null, ?string $birthOverride = null): array
+    /** The national id a response gave, in Latin digits. */
+    private function bulkNationalId(FormResponse $response): string
+    {
+        return HijriDate::digits((string) $this->extractAnswer($response, $this->bulkMap['national_id'] ?? null));
+    }
+
+    private function bulkAttrs(FormResponse $response, ?string $nameOverride = null, ?string $birthOverride = null, ?string $nationalIdOverride = null): array
     {
         $name = $nameOverride !== null
             ? $nameOverride
@@ -620,7 +632,7 @@ class FormResponses extends Component
             'phone' => $this->normalizePhone($this->extractAnswer($response, $this->bulkMap['phone'] ?? null)),
             'birth_date' => $birth,
             'nationality' => trim((string) $this->extractAnswer($response, $this->bulkMap['nationality'] ?? null)) ?: null,
-            'national_id' => trim((string) $this->extractAnswer($response, $this->bulkMap['national_id'] ?? null)) ?: null,
+            'national_id' => $nationalIdOverride ?? $this->bulkNationalId($response),
             'password' => $this->bulkPassword ?: 'password',
             'circle_id' => $this->bulkCircleId,
             'stage_id' => $this->bulkStageId,
@@ -674,6 +686,7 @@ class FormResponses extends Component
         $edit = $this->reviewEdits[$responseId] ?? null;
         $name = trim((string) ($edit['name'] ?? ''));
         $birth = $edit['birth_date'] ?? '';
+        $nationalId = HijriDate::digits((string) ($edit['national_id'] ?? ''));
 
         if ($name === '') {
             $this->addError("reviewEdits.{$responseId}.name", 'الاسم مطلوب لإنشاء الحساب.');
@@ -687,12 +700,18 @@ class FormResponses extends Component
             return;
         }
 
+        if (! preg_match('/^\d{10}$/', $nationalId)) {
+            $this->addError("reviewEdits.{$responseId}.national_id", 'رقم الهوية مطلوب، عشرة أرقام.');
+
+            return;
+        }
+
         $response = $this->ownResponses()->find($responseId);
         if (! $response || $response->student_id) {
             return;
         }
 
-        $this->createStudent($response, $this->bulkAttrs($response, $name, $birth));
+        $this->createStudent($response, $this->bulkAttrs($response, $name, $birth, $nationalId));
 
         $this->pruneSelection();
         $this->analyzeBulk();

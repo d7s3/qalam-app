@@ -68,6 +68,7 @@ it('creates a new student holding nothing until the supervisor answers', functio
     Livewire::actingAs($this->teacher, 'teacher')
         ->test('teacher.student-manager')
         ->set('name', 'عبدالله الجديد')
+        ->set('national_id', '1000000017')
         ->set('phone', '0500000000')
         ->call('createStudent');
 

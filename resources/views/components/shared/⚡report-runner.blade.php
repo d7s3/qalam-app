@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Reports\MirsadSummaryReport;
 use App\Services\Reports\ReportCatalogue;
 use App\Services\Reports\ReportExporter;
 use App\Services\Reports\ReportQuery;
@@ -26,6 +27,11 @@ new class extends Component
     public string $from = '';
 
     public string $to = '';
+
+    /** Mirsad's summary only: the period it files under, and its name for the programme. */
+    public string $period = '';
+
+    public string $programme = '';
 
     public function mount(?string $report = null): void
     {
@@ -64,6 +70,8 @@ new class extends Component
             groupBy: $this->groupBy,
             subjectType: $this->subjectType ?: null,
             subjectId: $this->subjectType ? $this->subjectId : null,
+            period: trim($this->period),
+            programme: trim($this->programme) ?: null,
         );
     }
 
@@ -137,6 +145,11 @@ new class extends Component
 
     public function exportCsv()
     {
+        // Mirsad files every row under its period, so a file without one cannot be imported.
+        if ($this->reportKey === MirsadSummaryReport::KEY) {
+            $this->validate(['period' => 'required|string|max:100'], [], ['period' => __('الفترة')]);
+        }
+
         return $this->export(fn (ReportResult $result) => ReportExporter::csv($result));
     }
 
@@ -221,6 +234,13 @@ new class extends Component
                     <span class="text-xs text-zinc-500 dark:text-zinc-400">{{ __('شهر هجري') }}</span>
                 </div>
             </div>
+
+            @if ($reportKey === \App\Services\Reports\MirsadSummaryReport::KEY)
+                <div class="mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800 grid grid-cols-1 md:grid-cols-2 gap-3 items-end">
+                    <flux:input wire:model.blur="period" :label="__('الفترة')" placeholder="1448 - الفصل الأول" />
+                    <flux:input wire:model.blur="programme" :label="__('اسم البرنامج في مِرصَد')" :placeholder="__('اختياري: يُكتب بدل اسم برنامج الطالب')" />
+                </div>
+            @endif
 
             <div class="mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800 grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
                 {{-- The academy reads dates by the Hijri calendar; the picker shows

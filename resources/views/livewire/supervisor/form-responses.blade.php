@@ -455,7 +455,7 @@
                 </flux:field>
                 <flux:field>
                     <flux:label>رقم الهوية / الإقامة</flux:label>
-                    <flux:input wire:model="newStudentNationalId" dir="ltr" />
+                    <flux:input wire:model="newStudentNationalId" dir="ltr" inputmode="numeric" maxlength="10" required />
                     <flux:error name="newStudentNationalId" />
                 </flux:field>
             </div>
@@ -682,6 +682,11 @@
                                             <label class="block text-[11px] text-zinc-500 mb-1">تاريخ الميلاد @if($row['birth_raw'])<span class="text-amber-600">(الوارد: {{ $row['birth_raw'] }})</span>@endif</label>
                                             <flux:input size="sm" type="date" wire:model="reviewEdits.{{ $row['response_id'] }}.birth_date" />
                                             <flux:error name="reviewEdits.{{ $row['response_id'] }}.birth_date" />
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] text-zinc-500 mb-1">رقم الهوية</label>
+                                            <flux:input size="sm" dir="ltr" inputmode="numeric" maxlength="10" wire:model="reviewEdits.{{ $row['response_id'] }}.national_id" />
+                                            <flux:error name="reviewEdits.{{ $row['response_id'] }}.national_id" />
                                         </div>
                                     </div>
                                     <div class="flex justify-end">

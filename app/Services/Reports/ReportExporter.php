@@ -28,14 +28,22 @@ class ReportExporter
             $out = fopen('php://output', 'w');
 
             fwrite($out, "\u{FEFF}");
-            fputcsv($out, [$result->title]);
 
-            if ($result->subtitle) {
-                fputcsv($out, [$result->subtitle]);
+            if ($result->forImport) {
+                // The headings first and bare: fputcsv would quote «رقم الهوية»
+                // for its space, and a reader that sees the mark before the quote
+                // takes the quotes for part of the heading.
+                fwrite($out, implode(',', $result->headings())."\n");
+            } else {
+                fputcsv($out, [$result->title]);
+
+                if ($result->subtitle) {
+                    fputcsv($out, [$result->subtitle]);
+                }
+
+                fputcsv($out, []);
+                fputcsv($out, $result->headings());
             }
-
-            fputcsv($out, []);
-            fputcsv($out, $result->headings());
 
             foreach ($result->rows as $row) {
                 fputcsv($out, $result->cells($row));

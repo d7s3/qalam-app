@@ -106,11 +106,16 @@ new class extends Component
 
         abort_if($reachable !== null && ! $reachable->contains($stage->id), 403);
 
-        StudentPlacementService::admitToProgramme(
-            Student::whereNull('stage_id')->findOrFail($studentId),
-            $stage,
-            $this->decider(),
-        );
+        $student = Student::whereNull('stage_id')->findOrFail($studentId);
+
+        // Admitting one not yet approved approves him; one already approved keeps his way in.
+        if (! $student->is_approved && ! $student->hasNationalId()) {
+            Flux::toast(__(Student::NATIONAL_ID_MISSING), variant: 'danger');
+
+            return;
+        }
+
+        StudentPlacementService::admitToProgramme($student, $stage, $this->decider());
 
         Flux::toast(__('قُبل الطالب في البرنامج'), variant: 'success');
     }
